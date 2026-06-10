@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Locate the Composer autoloader whether installed as a dependency
+// (vendor/seedbase/seedbase/bin/seedbase) or run from the package root.
+$autoloadCandidates = [
+    __DIR__ . '/../vendor/autoload.php',        // running from the package itself
+    __DIR__ . '/../../../autoload.php',         // installed inside a project's vendor/
+    __DIR__ . '/../../../../autoload.php',
+];
+
+$autoloadFound = false;
+foreach ($autoloadCandidates as $candidate) {
+    if (is_file($candidate)) {
+        require $candidate;
+        $autoloadFound = true;
+        break;
+    }
+}
+
+if (!$autoloadFound) {
+    fwrite(STDERR, "error: Composer autoloader not found. Run 'composer install'.\n");
+    exit(1);
+}
+
+use Seedbase\Cli\SeedbaseCli;
+
+exit(SeedbaseCli::run($argv));
