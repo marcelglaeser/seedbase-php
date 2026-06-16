@@ -129,7 +129,7 @@ class SeedbaseCli
         $flags = $this->parseFlags($args, ['no-open']);
         $apiUrl = $this->resolveApiUrl();
 
-        $data = $this->apiRequestRaw('POST', $apiUrl, '/cli/auth/initiate/', []);
+        $data = $this->apiRequestRaw('POST', $apiUrl, '/cli/auth/initiate/', ['client' => 'php']);
         $code = $data['code'] ?? null;
         $browserUrl = $data['browser_url'] ?? null;
         $pollUrl = $data['poll_url'] ?? null;
