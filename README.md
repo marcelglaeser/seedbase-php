@@ -24,7 +24,7 @@ The client resolves a token in this order:
 2. `SEEDBASE_TOKEN` environment variable
 3. `~/.seedbase/config.json` (`{"token": "..."}`)
 
-Secret keys (`dr_sk_...`) are sent as `Authorization: Bearer ...`; legacy tokens as `Authorization: Token ...`. Only `https://` endpoints are accepted (except `localhost`/`127.0.0.1`/`::1`). Grab a key at https://seedba.se/settings?tab=api-keys.
+Secret keys (`dr_sk_...`) are sent as `Authorization: Bearer ...`; legacy tokens as `Authorization: Token ...`. Only `https://` endpoints are accepted (except `localhost`/`127.0.0.1`/`::1`). Create a free account at https://seedba.se/register (no credit card) and grab a key under Settings → API keys.
 
 ## Command-line tool
 

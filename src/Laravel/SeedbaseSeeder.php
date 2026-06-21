@@ -8,20 +8,17 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Seedbase\SeedbaseClient;
 use Seedbase\SeedbaseException;
-use Seedbase\Support\SqlDump;
 
 /**
- * Example Laravel database seeder that pulls a generated dataset from SeedBase
- * and imports it into the configured database connection.
+ * Laravel database seeder that fills your database with realistic,
+ * foreign-key-consistent data from SeedBase:
  *
  *   php artisan db:seed --class="Seedbase\Laravel\SeedbaseSeeder"
  *
  * Configure the project + seed via config/seedbase.php (or the SEEDBASE_PROJECT
- * and SEEDBASE_SEED env vars). The seeder triggers a fresh generation, waits for
- * it to finish, downloads the SQL dump and executes it inside a transaction.
- *
- * This is intentionally a thin reference implementation — adapt the import step
- * to your schema/format (SQL dump, CSV per table, etc.).
+ * and SEEDBASE_SEED env vars). Generation, download and the dialect-agnostic,
+ * FK-safe row insert are handled by {@see SeedbaseLoader}. Your schema must
+ * already exist (your migrations own it); SeedBase only fills it.
  */
 class SeedbaseSeeder extends Seeder
 {
@@ -40,32 +37,15 @@ class SeedbaseSeeder extends Seeder
             );
         }
 
-        $seed = config('seedbase.seed');
-
-        $generation = $client->generate($projectId, array_filter([
-            'seed' => $seed,
-            'wait' => true,
-        ], static fn ($v) => $v !== null));
-
-        $generationId = (string) ($generation['id'] ?? $generation['generation_id'] ?? '');
-        if ($generationId === '') {
-            throw new SeedbaseException('Generation finished without an id.');
-        }
-
-        $sql = $client->download($generationId, 'sql');
-
-        $statements = SqlDump::split($sql);
-
-        $this->command?->info(
-            'SeedBase: importing generation ' . $generationId . ' (' . count($statements) . ' statements) ...'
+        $options = array_filter(
+            ['seed' => config('seedbase.seed')],
+            static fn ($v) => $v !== null
         );
 
-        DB::transaction(function () use ($statements): void {
-            foreach ($statements as $statement) {
-                DB::unprepared($statement);
-            }
-        });
+        $counts = (new SeedbaseLoader($client))->load(DB::connection(), $projectId, $options);
 
-        $this->command?->info('SeedBase: import complete.');
+        $this->command?->info(
+            'SeedBase: seeded ' . array_sum($counts) . ' rows across ' . count($counts) . ' tables.'
+        );
     }
 }

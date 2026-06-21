@@ -7,21 +7,20 @@ namespace Seedbase\Symfony;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
+use Seedbase\Doctrine\SeedbaseDataSeeder;
 use Seedbase\SeedbaseClient;
 use Seedbase\SeedbaseException;
-use Seedbase\Support\SqlDump;
 
 /**
- * Example Doctrine fixture that pulls a generated dataset from SeedBase.
+ * Doctrine fixture that fills your database with realistic, foreign-key-consistent
+ * data from SeedBase:
  *
  *   php bin/console doctrine:fixtures:load
  *
- * The SeedbaseClient is autowired (see the bundle's services.php). The project id
- * and seed are injected from the bundle configuration parameters. The fixture
- * triggers a generation, waits for completion, downloads the SQL dump and runs it
- * through the Doctrine connection.
- *
- * Reference implementation — adapt the import step to your entities/format.
+ * The SeedbaseClient is autowired (see the bundle's services.php); the project id
+ * and seed come from the bundle configuration. Generation, download and the
+ * dialect-agnostic, FK-safe row insert are handled by {@see SeedbaseDataSeeder}.
+ * Your schema must already exist (your migrations own it); SeedBase only fills it.
  */
 class SeedbaseFixtures extends Fixture
 {
@@ -40,28 +39,18 @@ class SeedbaseFixtures extends Fixture
             );
         }
 
-        $options = ['wait' => true];
+        if (!$manager instanceof EntityManagerInterface) {
+            throw new SeedbaseException(
+                'SeedbaseFixtures requires the Doctrine ORM EntityManager.'
+            );
+        }
+
+        $options = [];
         if ($this->seed !== null) {
             $options['seed'] = $this->seed;
         }
 
-        $generation = $this->client->generate($this->projectId, $options);
-        $generationId = (string) ($generation['id'] ?? $generation['generation_id'] ?? '');
-        if ($generationId === '') {
-            throw new SeedbaseException('Generation finished without an id.');
-        }
-
-        $sql = $this->client->download($generationId, 'sql');
-
-        if (!$manager instanceof EntityManagerInterface) {
-            throw new SeedbaseException(
-                'SeedbaseFixtures requires the Doctrine ORM EntityManager to run the SQL import.'
-            );
-        }
-
-        $connection = $manager->getConnection();
-        foreach (SqlDump::split($sql) as $statement) {
-            $connection->executeStatement($statement);
-        }
+        (new SeedbaseDataSeeder($this->client))
+            ->seed($manager->getConnection(), $this->projectId, $options);
     }
 }

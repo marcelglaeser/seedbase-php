@@ -2,7 +2,15 @@
     "name": "seedbase/seedbase",
     "description": "PHP SDK for SeedBase — generate realistic, relationship-preserving, privacy-safe test data and pull it into your database. Includes Laravel and Symfony bridges.",
     "type": "library",
-    "keywords": ["seedbase", "test-data", "fixtures", "seeder", "laravel", "symfony", "anonymization"],
+    "keywords": [
+        "seedbase",
+        "test-data",
+        "fixtures",
+        "seeder",
+        "laravel",
+        "symfony",
+        "anonymization"
+    ],
     "homepage": "https://seedba.se",
     "license": "MIT",
     "authors": [
@@ -16,14 +24,19 @@
         "guzzlehttp/guzzle": "^7.5"
     },
     "require-dev": {
+        "doctrine/dbal": "^3.6",
+        "illuminate/database": "^10.0",
         "phpunit/phpunit": "^10.0"
     },
     "suggest": {
         "laravel/framework": "Register the SeedbaseServiceProvider to inject SeedbaseClient and run SeedbaseSeeder (>=9.0)",
         "symfony/framework-bundle": "Register the SeedbaseBundle to inject SeedbaseClient as a service (>=6.0)",
-        "doctrine/data-fixtures": "Use SeedbaseFixtures to load SeedBase data via doctrine:fixtures:load"
+        "doctrine/data-fixtures": "Use SeedbaseFixtures to load SeedBase data via doctrine:fixtures:load",
+        "doctrine/dbal": "Use SeedbaseDataSeeder / InteractsWithSeedbase to fill a test database with FK-consistent rows (>=3.6)"
     },
-    "bin": ["bin/seedbase"],
+    "bin": [
+        "bin/seedbase"
+    ],
     "autoload": {
         "psr-4": {
             "Seedbase\\": "src/"
